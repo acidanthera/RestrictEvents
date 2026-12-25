@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		CE39539C244ECDD900DEFAEA /* plugin_start.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CE405ED81E4A080700AA0B3D /* plugin_start.cpp */; };
+		B1341C512704BDE600BC8A8A /* CpuName.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B1341C522704BDE600BC8A8A /* CpuName.cpp */; };
 		CE7B69382704BDE600BC8A8A /* SoftwareUpdate.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CE7B69372704BDE600BC8A8A /* SoftwareUpdate.cpp */; };
 		CE8DA0CC2517DE74008C44E8 /* libkmod.a in Frameworks */ = {isa = PBXBuildFile; fileRef = CE8DA0CB2517DE74008C44E8 /* libkmod.a */; };
 		CEAAA50C21FC976100683764 /* RestrictEvents.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CEAAA50921FC976100683764 /* RestrictEvents.cpp */; };
@@ -44,7 +45,9 @@
 		CE405ED21E49F9FC00AA0B3D /* kern_api.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = kern_api.hpp; sourceTree = "<group>"; };
 		CE405ED81E4A080700AA0B3D /* plugin_start.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = plugin_start.cpp; sourceTree = "<group>"; };
 		CE405EDA1E4A080F00AA0B3D /* plugin_start.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = plugin_start.hpp; sourceTree = "<group>"; };
+		B1341C53278CC4DD00EB1CA1 /* CpuName.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CpuName.hpp; sourceTree = "<group>"; };
 		CE6717F0278CC4DD00EB1CA1 /* SoftwareUpdate.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SoftwareUpdate.hpp; sourceTree = "<group>"; };
+		B1341C522704BDE600BC8A8A /* CpuName.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = CpuName.cpp; sourceTree = "<group>"; };
 		CE7B69372704BDE600BC8A8A /* SoftwareUpdate.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = SoftwareUpdate.cpp; sourceTree = "<group>"; };
 		CE8DA0CB2517DE74008C44E8 /* libkmod.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libkmod.a; path = ../Lilu/MacKernelSDK/Library/x86_64/libkmod.a; sourceTree = "<group>"; };
 		CEAAA50821FC976100683764 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -143,7 +146,9 @@
 			isa = PBXGroup;
 			children = (
 				CEAAA50821FC976100683764 /* Info.plist */,
+				B1341C522704BDE600BC8A8A /* CpuName.cpp */,
 				CE7B69372704BDE600BC8A8A /* SoftwareUpdate.cpp */,
+				B1341C53278CC4DD00EB1CA1 /* CpuName.hpp */,
 				CE6717F0278CC4DD00EB1CA1 /* SoftwareUpdate.hpp */,
 				CEAAA50921FC976100683764 /* RestrictEvents.cpp */,
 				415F010527AB6C21001F0143 /* vnode_types.hpp */,
@@ -250,6 +255,7 @@
 			files = (
 				CEAAA50C21FC976100683764 /* RestrictEvents.cpp in Sources */,
 				CE39539C244ECDD900DEFAEA /* plugin_start.cpp in Sources */,
+				B1341C512704BDE600BC8A8A /* CpuName.cpp in Sources */,
 				CE7B69382704BDE600BC8A8A /* SoftwareUpdate.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
