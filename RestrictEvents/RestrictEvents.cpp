@@ -14,6 +14,7 @@
 #include <Headers/kern_policy.hpp>
 
 #include "SoftwareUpdate.hpp"
+#include "CpuName.hpp"
 #include "vnode_types.hpp"
 
 extern "C" {
@@ -149,7 +150,7 @@ struct RestrictEventsPolicy {
 					}
 				}
 
-				if (cpuReplSize > 0) {
+				if (!CpuName::usePrivateTable(getKernelVersion()) && cpuReplSize > 0) {
 					if (UNLIKELY(KernelPatcher::findAndReplace(const_cast<void *>(data), size, cpuFindPatch, cpuFindSize, cpuReplPatch, cpuReplSize))) {
 						DBGLOG("rev", "patched %s in AppleSystemInfo", reinterpret_cast<const char *>(cpuFindPatch + 1));
 						return;
@@ -387,9 +388,7 @@ struct RestrictEventsPolicy {
 	/**
 	 * Compute CPU brand string patch
 	 */
-	static void calculatePatchedBrandString() {
-		auto cc = getCoreCount();
-
+	static void calculatePatchedBrandString(uint32_t cc) {
 		switch (cc) {
 			case 1:
 				cpuFindPatch = "\0" "Intel Core i5";
@@ -547,21 +546,32 @@ PluginConfiguration ADDPR(config) {
 				(getKernelVersion() == KernelVersion::BigSur && getKernelMinorVersion() >= 4))) {
 				lilu.onPatcherLoadForce([](void *user, KernelPatcher &patcher) {
 					if ((lilu.getRunMode() & LiluAPI::RunningNormal) != 0) {
-						if (needsCpuNamePatch) RestrictEventsPolicy::calculatePatchedBrandString();
-						KernelPatcher::RouteRequest csRoute =
-						getKernelVersion() >= KernelVersion::BigSur ?
-						KernelPatcher::RouteRequest("_cs_validate_page", RestrictEventsPolicy::csValidatePageBigSur, orgCsValidateFunc) :
-						(getKernelVersion() >= KernelVersion::Sierra ?
-						 KernelPatcher::RouteRequest("_cs_validate_range", RestrictEventsPolicy::csValidateRangeSierra, orgCsValidateFunc) :
-						 KernelPatcher::RouteRequest("_cs_validate_page", RestrictEventsPolicy::csValidatePageMountainLion, orgCsValidateFunc));
-						if (getKernelVersion() < KernelVersion::Sierra) {
-							vnodePagerOpsKernel = reinterpret_cast<void *>(patcher.solveSymbol(KernelPatcher::KernelID, "_vnode_pager_ops"));
-							if (!vnodePagerOpsKernel)
-								SYSLOG("rev", "failed to solve _vnode_pager_ops");
+						const bool privateName = CpuName::usePrivateTable(getKernelVersion());
+						if (needsCpuNamePatch) {
+							const auto cores = RestrictEventsPolicy::getCoreCount();
+							RestrictEventsPolicy::calculatePatchedBrandString(cores);
+							if (privateName && !CpuName::start(patcher, cpuFindPatch + 1, cpuFindSize - 1,
+								cores, reinterpret_cast<const char *>(cpuReplPatch + 1), cpuReplSize - 1)) {
+								patcher.clearError();
+								SYSLOG("rev", "private CPU name unavailable, keeping the stock label");
+							}
 						}
-						
-						if (!patcher.routeMultipleLong(KernelPatcher::KernelID, &csRoute, 1))
-							SYSLOG("rev", "failed to route cs validation pages");
+						if (!privateName || modelFindPatch || enableDiskArbitrationPatching) {
+							KernelPatcher::RouteRequest csRoute =
+							getKernelVersion() >= KernelVersion::BigSur ?
+							KernelPatcher::RouteRequest("_cs_validate_page", RestrictEventsPolicy::csValidatePageBigSur, orgCsValidateFunc) :
+							(getKernelVersion() >= KernelVersion::Sierra ?
+							 KernelPatcher::RouteRequest("_cs_validate_range", RestrictEventsPolicy::csValidateRangeSierra, orgCsValidateFunc) :
+							 KernelPatcher::RouteRequest("_cs_validate_page", RestrictEventsPolicy::csValidatePageMountainLion, orgCsValidateFunc));
+							if (getKernelVersion() < KernelVersion::Sierra) {
+								vnodePagerOpsKernel = reinterpret_cast<void *>(patcher.solveSymbol(KernelPatcher::KernelID, "_vnode_pager_ops"));
+								if (!vnodePagerOpsKernel)
+									SYSLOG("rev", "failed to solve _vnode_pager_ops");
+							}
+
+							if (!patcher.routeMultipleLong(KernelPatcher::KernelID, &csRoute, 1))
+								SYSLOG("rev", "failed to route cs validation pages");
+						}
 					}
 					// Perform regardless of Normal vs Installer
 					if ((getKernelVersion() >= KernelVersion::Monterey ||

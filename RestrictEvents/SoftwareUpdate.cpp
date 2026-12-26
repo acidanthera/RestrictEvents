@@ -225,3 +225,8 @@ void reroutef16c(KernelPatcher &patcher) {
 		return;
 	}
 }
+
+sysctl_oid *findCoreCount(KernelPatcher &patcher) {
+	auto children = reinterpret_cast<sysctl_oid_list *>(patcher.solveSymbol(KernelPatcher::KernelID, "_sysctl__children"));
+	return children ? sysctl_by_name(children, "machdep.cpu.core_count") : nullptr;
+}
