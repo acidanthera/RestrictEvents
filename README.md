@@ -33,7 +33,7 @@ _Note_: Apple CPU identifier must be `0x0F01` for 8 core CPUs or higher and `0x0
   - `none` - disable all patching
   - `auto` - same as `memtab,pci,cpuname`, without `memtab` and `pci` patches being applied on real Macs
 - `revcpu=value` to enable (`1`, non-Intel default)/disable (`0`, Intel default) CPU brand string patching.
-- `revcpuname=value` custom CPU brand string (max 48 characters, 20 or less recommended, taken from CPUID otherwise)
+- `revcpuname=value` custom CPU brand string (up to 47 bytes plus NUL, 20 or less recommended on older systems, taken from CPUID otherwise)
 - `revblock=value` to block processes as comma separated options. Default value is `auto`.
   - `pci` - prevent PCI and RAM configuration notifications on MacPro7,1 platforms
   - `gmux` - block displaypolicyd on Big Sur+ (for genuine MacBookPro9,1/10,1)
@@ -42,6 +42,10 @@ _Note_: Apple CPU identifier must be `0x0F01` for 8 core CPUs or higher and `0x0
   - `auto` - same as `pci`
 
 _Note_: `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revpatch`, `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revcpu`, `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revcpuname` and `4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:revblock` NVRAM variables work the same as the boot arguments, but have lower priority.
+
+#### CPU names on Intel macOS 26
+
+On Tahoe, the CPU label is applied to a private copy of the AppleSystemInfo CPU table in System Information, system_profiler and About readers. CPU naming leaves the shared-cache strings and the reported core count intact. If the expected layout or copy-on-write mapping is unavailable, the system name is retained. Other Darwin versions keep the previous implementation. See [CPU label tests](Tests/README.md).
 
 #### Removing badges (This works until macOS 13)
 

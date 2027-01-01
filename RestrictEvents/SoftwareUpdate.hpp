@@ -70,4 +70,9 @@ SLIST_HEAD(sysctl_oid_list, sysctl_oid);
 extern bool revassetIsSet;
 extern bool revsbvmmIsSet;
 
+sysctl_oid *findCoreCount(KernelPatcher &patcher);
+namespace CpuName {
+	bool start(KernelPatcher &patcher, const char *original, size_t length, uint32_t cores, const char *label, size_t size);
+}
+
 #endif /* SoftwareUpdate_h */
